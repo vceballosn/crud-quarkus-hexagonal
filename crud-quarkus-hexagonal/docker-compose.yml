@@ -1,0 +1,42 @@
+services:
+  database:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_DB: test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "81942686"
+    ports:
+      - "5432:5432"
+    healthcheck:
+      # CAMBIO AQUÍ: Usamos 'postgres' y 'test' que son tus datos reales
+      test: ["CMD-SHELL", "pg_isready -U postgres -d test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: src/main/docker/Dockerfile.native
+    container_name: quarkus_app
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+       # Conexión a Base de Datos
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://database:5432/test
+      QUARKUS_DATASOURCE_USERNAME: postgres
+      QUARKUS_DATASOURCE_PASSWORD: "81942686"
+      DB_HOST: database
+      
+      # CONFIGURACIÓN PARA SWAGGER UI
+      # 1. Obliga a incluir Swagger UI aunque no sea modo DEV
+      QUARKUS_SWAGGER_UI_ALWAYS_INCLUDE: "true"
+      # 2. Obliga a incluir la especificación OpenAPI
+      QUARKUS_OPENAPI_ALWAYS_INCLUDE: "true"
+      # 3. Asegura que Quarkus escuche en todas las interfaces de red del contenedor
+      QUARKUS_HTTP_HOST: 0.0.0.0
+

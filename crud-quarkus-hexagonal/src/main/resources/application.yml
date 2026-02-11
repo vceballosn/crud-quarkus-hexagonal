@@ -1,0 +1,28 @@
+quarkus:
+  smallrye-openapi:
+    path: /openapi
+    enable: 'true'
+    info-title: Crud Application
+    info-version: 1.0.0
+    info-description: 'Crud de datos'
+  swagger-ui:
+    path: /swagger-ui
+    always-include: 'true'
+  
+  datasource:
+    db-kind: postgresql
+    username: postgres
+    password: "81942686" # Recomendado: usar comillas para evitar que se interprete como número puro
+    jdbc:
+       #url: jdbc:postgresql://host.docker.internal:5432/test
+        url: jdbc:postgresql://${DB_HOST:localhost}:5432/test
+
+  hibernate-orm:
+    database:
+      generation: drop-and-create
+
+# --- Propiedades Personalizadas ---
+app:
+  validacion:
+    telefono-regex: "^04(26|16|14|24|12|22)\\d{7}$"
+    telefono-mensaje: "El formato del teléfono es incorrecto. Debe ser 11 dígitos y usar un prefijo móvil válido (0416,0426,0414,0424,0412,0422)"
