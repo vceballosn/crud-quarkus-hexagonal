@@ -1,6 +1,6 @@
 package infrastructure;
 
-import domain.Cliente;
+
 import domain.repository.ClienteRepositoryPort;
 import infrastructure.entity.ClienteEntity;
 import infrastructure.mapper.ClienteEntityMapper;
@@ -29,14 +29,14 @@ public class PanacheClienteRepository implements ClienteRepositoryPort{
 
 
     @Override
-    public Cliente save(Cliente cliente) {
+    public ClienteEntity save(ClienteEntity cliente) {
         ClienteEntity entity = mapper.toEntity(cliente);
         internalRepository.persist(entity);
-        return cliente;
+        return mapper.toDomain(entity);
     }
 
     @Override
-    public List<Cliente> findAll() {
+    public List<ClienteEntity> findAll() {
         // We call Panache's listAll() which returns a List<Entity>
         // and map it to our Domain Model if necessary
         return internalRepository.listAll()
@@ -46,7 +46,7 @@ public class PanacheClienteRepository implements ClienteRepositoryPort{
     }
 
     @Override
-    public Optional<Cliente> findById(Long id) {
+    public Optional<ClienteEntity> findById(Long id) {
         // Aquí llamamos al findById de Panache (que devuelve ClienteEntity)
         // y lo transformamos a nuestro modelo de Dominio (Cliente)
         return internalRepository.findByIdOptional(id)

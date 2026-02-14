@@ -1,9 +1,11 @@
 package infrastructure.rest;
 
-import application.response.ErrorResponseDTO;
-import domain.Cliente;
-import domain.service.ClienteService;
-import infrastructure.mapper.ClienteEntityMapper;
+import application.port.input.CreateClienteUseCase;
+import application.port.input.DeleteClienteUseCase;
+import application.port.input.GetClienteUseCase;
+import infrastructure.rest.dto.ErrorResponseDTO;
+import infrastructure.mapper.ClienteDTOMapper;
+import infrastructure.rest.dto.ClienteDTO;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
@@ -24,11 +26,16 @@ import java.util.List;
 public class ClienteResource {
 
     @Inject
-    ClienteService clienteService; // Lógica de aplicación
+    CreateClienteUseCase createUseCase;
 
     @Inject
-    ClienteEntityMapper clienteMapper;
+    GetClienteUseCase getUseCase;
 
+    @Inject
+    DeleteClienteUseCase deleteUseCase;
+
+    @Inject
+    ClienteDTOMapper dtoMapper;
 
     @POST
     @Transactional
@@ -47,31 +54,31 @@ public class ClienteResource {
                     )
             )
     })
-
-
-    public Response crearCliente( Cliente dto) {
-        var cliente = clienteService.crear(dto);
+    public Response crearCliente(@Valid ClienteDTO dto) {
+        var cliente = createUseCase.crear(dtoMapper.toDomain(dto));
         return Response.status(Response.Status.CREATED)
-                .entity(clienteMapper.toEntity(cliente))
+                .entity(dtoMapper.toDTO(cliente))
                 .build();
     }
 
     @GET
-    @Operation(summary = "Listar clientes por Id", description = "Retorna  cliente registrado")
-    @APIResponse(responseCode = "200", description = "Consulta de Clientes Sactifactoria")
+    @Operation(summary = "Listar clientes por Id", description = "Retorna cliente registrado")
+    @APIResponse(responseCode = "200", description = "Consulta de Clientes Satisfactoria")
     @APIResponse(responseCode = "400", description = "Cliente no Encontrado")
     @Path("/{id}")
-    public Cliente obtenerPorId(@PathParam("id") Long id) {
-        var cliente = clienteService.buscarPorId(id);
-        return cliente;
+    public ClienteDTO obtenerPorId(@PathParam("id") Long id) {
+        var cliente = getUseCase.buscarPorId(id);
+        return dtoMapper.toDTO(cliente);
     }
 
     @GET
     @Operation(summary = "Listar clientes", description = "Retorna una lista de todos los clientes registrados")
-    @APIResponse(responseCode = "200", description = "Consulta de Clientes Sactifactoria")
+    @APIResponse(responseCode = "200", description = "Consulta de Clientes Satisfactoria")
     @APIResponse(responseCode = "404", description = "Datos no encontrados")
-    public List<Cliente> obtenerTodos() {
-        return clienteService.buscarTodos();
+    public List<ClienteDTO> obtenerTodos() {
+        return getUseCase.buscarTodos().stream()
+                .map(dtoMapper::toDTO)
+                .toList();
     }
 
     // --- D: DELETE (Eliminar un cliente) ---
@@ -80,10 +87,10 @@ public class ClienteResource {
     @Transactional
     @Valid
     @Operation(summary = "Eliminar cliente por Id", description = "Elimina Cliente por ID ")
-    @APIResponse(responseCode = "204", description = "Eliminacion Sactifactoria")
+    @APIResponse(responseCode = "204", description = "Eliminacion Satisfactoria")
     @APIResponse(responseCode = "404", description = "{\n" + "    \"error\": \"No se pudo eliminar: El registro no existe\"\n" + "}")
     public Response eliminarCliente(@PathParam("id") Long id) {
-        boolean eliminado = clienteService.eliminar(id); // Panache: Eliminar por ID
+        boolean eliminado = deleteUseCase.eliminar(id); 
         if (eliminado) {
             return Response.status(Response.Status.OK)
                     .entity("{\"mensaje\": \"Registro eliminado correctamente\"}")
@@ -94,7 +101,4 @@ public class ClienteResource {
                     .build();
         }
     }
-
-
-
 }
