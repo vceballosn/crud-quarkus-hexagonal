@@ -12,13 +12,19 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
+import org.jboss.logging.MDC;
 
 import java.util.List;
+import org.jboss.logging.Logger;
+
+
+
 
 @Path("/clientes")
 @Produces(MediaType.APPLICATION_JSON)
@@ -36,6 +42,7 @@ public class ClienteResource {
 
     @Inject
     ClienteDTOMapper dtoMapper;
+    private static final Logger LOG = Logger.getLogger(ClienteResource.class);
 
     @POST
     @Transactional
@@ -55,6 +62,7 @@ public class ClienteResource {
             )
     })
     public Response crearCliente(@Valid ClienteDTO dto) {
+
         var cliente = createUseCase.crear(dtoMapper.toDomain(dto));
         return Response.status(Response.Status.CREATED)
                 .entity(dtoMapper.toDTO(cliente))
@@ -76,7 +84,10 @@ public class ClienteResource {
     @APIResponse(responseCode = "200", description = "Consulta de Clientes Satisfactoria")
     @APIResponse(responseCode = "404", description = "Datos no encontrados")
     public List<ClienteDTO> obtenerTodos() {
+        //System.out.println("MDC "+MDC.get("traceId"));
+        LOG.info("Verificando log con MDC "+MDC.get("traceId") );
         return getUseCase.buscarTodos().stream()
+
                 .map(dtoMapper::toDTO)
                 .toList();
     }
